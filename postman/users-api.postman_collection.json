@@ -11,8 +11,8 @@
     { "key": "userId", "value": "" },
     { "key": "adminEmail", "value": "admin@example.com" },
     { "key": "adminPassword", "value": "Admin1234!" },
-    { "key": "userEmail", "value": "user@example.com" },
-    { "key": "userPassword", "value": "User1234!" }
+    { "key": "userEmail", "value": "maria@example.com" },
+    { "key": "userPassword", "value": "Password123!" }
   ],
   "item": [
     {
