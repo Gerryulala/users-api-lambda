@@ -1,0 +1,47 @@
+service: users-api-lambda
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: ${env:AWS_REGION, 'us-east-1'}
+  memorySize: 256
+  timeout: 29
+  httpApi:
+    cors: true
+  environment:
+    NODE_ENV: production
+    LOG_LEVEL: ${env:LOG_LEVEL, 'info'}
+    MONGODB_URI: ${env:MONGODB_URI}
+    MONGODB_DB_NAME: ${env:MONGODB_DB_NAME, ''}
+    MONGODB_TLS: ${env:MONGODB_TLS, 'true'}
+    JWT_SECRET: ${env:JWT_SECRET}
+    JWT_EXPIRES_IN: ${env:JWT_EXPIRES_IN, '1h'}
+    JWT_ISSUER: ${env:JWT_ISSUER, 'users-api'}
+    JWT_AUDIENCE: ${env:JWT_AUDIENCE, 'users-api-clients'}
+    ENCRYPTION_KEY: ${env:ENCRYPTION_KEY}
+    ENCRYPTION_KEY_VERSION: ${env:ENCRYPTION_KEY_VERSION, '1'}
+    ENCRYPTION_PREVIOUS_KEYS: ${env:ENCRYPTION_PREVIOUS_KEYS, ''}
+    BLIND_INDEX_KEY: ${env:BLIND_INDEX_KEY}
+    BCRYPT_ROUNDS: ${env:BCRYPT_ROUNDS, '10'}
+
+functions:
+  api:
+    handler: dist/lambda.handler
+    events:
+      - httpApi: '*'
+
+package:
+  patterns:
+    - dist/**
+    - package.json
+    - '!src/**'
+    - '!tests/**'
+    - '!coverage/**'
+    - '!*.md'
+    - '!postman/**'
+    - '!.env'
+    - '!node_modules/.cache/**'
+
+plugins:
+  - serverless-offline
