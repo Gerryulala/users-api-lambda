@@ -37,6 +37,32 @@ pnpm seed:admin         # crea el ADMIN con las variables SEED_ADMIN_*
 pnpm dev                # http://localhost:3000
 ```
 
+### Crear el primer usuario ADMIN
+
+El primer ADMIN se crea con el script `src/scripts/seed-admin.ts`, que lee del `.env`:
+
+```env
+SEED_ADMIN_NOMBRE=Administrador
+SEED_ADMIN_EMAIL=admin@example.com
+SEED_ADMIN_PASSWORD=Admin1234!
+SEED_ADMIN_TELEFONO=5512345678
+SEED_ADMIN_CURP=GODE561231HDFRRN09
+```
+
+Con MongoDB corriendo, ejecuta:
+
+```bash
+pnpm seed:admin
+```
+
+Esto inserta el usuario con rol `ADMIN`, cifra sus datos y hashea el password. Si ya existe un usuario con ese email, no lo duplica. Despues puedes iniciar sesion con ese email y password:
+
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"Admin1234!"}'
+```
+
 Generar llaves de 32 bytes:
 
 ```bash
