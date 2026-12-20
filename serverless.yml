@@ -3,8 +3,8 @@ frameworkVersion: '4'
 
 provider:
   name: aws
-  runtime: nodejs20.x
-  region: ${env:AWS_REGION, 'us-east-1'}
+  runtime: nodejs22.x
+  region: ${env:AWS_REGION, 'us-east-2'}
   memorySize: 256
   timeout: 29
   httpApi:
@@ -25,23 +25,17 @@ provider:
     BLIND_INDEX_KEY: ${env:BLIND_INDEX_KEY}
     BCRYPT_ROUNDS: ${env:BCRYPT_ROUNDS, '10'}
 
+build:
+  esbuild:
+    bundle: true
+    tsconfig: ./tsconfig.build.json
+    sourcemap: false
+
 functions:
   api:
-    handler: dist/lambda.handler
+    handler: src/lambda.handler
     events:
       - httpApi: '*'
-
-package:
-  patterns:
-    - dist/**
-    - package.json
-    - '!src/**'
-    - '!tests/**'
-    - '!coverage/**'
-    - '!*.md'
-    - '!postman/**'
-    - '!.env'
-    - '!node_modules/.cache/**'
 
 plugins:
   - serverless-offline

@@ -1,11 +1,14 @@
 {
   "info": {
     "name": "Users API - Prueba Tecnica",
-    "description": "Coleccion para probar localmente la API de usuarios (Express + MongoDB + Lambda). Ejecuta primero 'Login ADMIN' para guardar adminToken; el resto de requests usan el token automaticamente.",
+    "description": "Coleccion para probar la API de usuarios (Express + MongoDB + Lambda). En Variables: localBaseUrl (local), awsBaseUrl (desplegado en AWS) y target (local o aws) para elegir cual se usa. Ejecuta primero 'Login ADMIN' para guardar adminToken; el resto de requests usan el token automaticamente.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "baseUrl", "value": "http://localhost:3000", "description": "URL activa. Se actualiza automaticamente segun target (local o aws)." },
+    { "key": "localBaseUrl", "value": "http://localhost:3000", "description": "URL del servicio local (pnpm dev)." },
+    { "key": "awsBaseUrl", "value": "https://kzhizeozp3.execute-api.us-east-2.amazonaws.com", "description": "URL del servicio desplegado en AWS (Lambda + API Gateway)." },
+    { "key": "target", "value": "local", "description": "Escribe local o aws para elegir la URL activa." },
     { "key": "adminToken", "value": "" },
     { "key": "userToken", "value": "" },
     { "key": "userId", "value": "" },
@@ -13,6 +16,20 @@
     { "key": "adminPassword", "value": "Admin1234!" },
     { "key": "userEmail", "value": "maria@example.com" },
     { "key": "userPassword", "value": "Password123!" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const target = (pm.collectionVariables.get('target') || 'local').toLowerCase();",
+          "const localUrl = pm.collectionVariables.get('localBaseUrl');",
+          "const awsUrl = pm.collectionVariables.get('awsBaseUrl');",
+          "pm.collectionVariables.set('baseUrl', target === 'aws' ? awsUrl : localUrl);"
+        ]
+      }
+    }
   ],
   "item": [
     {
