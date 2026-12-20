@@ -9,6 +9,18 @@ Microservicio de usuarios con **Node.js 20+, TypeScript, Express 5, MongoDB/Mong
 - Validacion con **Zod** y manejo centralizado de errores.
 - Capas separadas: `routes -> controllers -> services -> repositories`.
 
+## Servicio desplegado en AWS
+
+El proyecto tambien esta desplegado en AWS Lambda + API Gateway:
+
+- **URL base:** `https://kzhizeozp3.execute-api.us-east-2.amazonaws.com`
+- **Region:** `us-east-2`
+- **Health check:** `https://kzhizeozp3.execute-api.us-east-2.amazonaws.com/health`
+- **CloudFormation stack:** `users-api-lambda-dev`
+- **Funcion Lambda:** `users-api-lambda-dev-api`
+- **API Gateway:** HTTP API `kzhizeozp3`
+- **Base de datos:** MongoDB Atlas (`users_api`)
+
 ## Estructura
 
 ```
@@ -81,6 +93,31 @@ pnpm deploy                                       # Lambda + API Gateway
 
 > `serverless offline` / `deploy` requieren cuenta o `SERVERLESS_ACCESS_KEY` de Serverless Framework v4.
 
+## Desplegar en AWS (Lambda + API Gateway)
+
+Requisitos:
+
+- Credenciales de AWS con permisos para CloudFormation, Lambda, API Gateway, IAM y S3 (en `~/.aws/credentials` o variables de entorno; nunca en el repo).
+- Serverless Framework v4 autenticado: `pnpm exec serverless login` o definir `SERVERLESS_ACCESS_KEY`.
+- Una base de datos accesible desde AWS (MongoDB Atlas o DocumentDB): en `.env` usar `MONGODB_URI` de Atlas/DocumentDB y `MONGODB_TLS=true`. Una URI `mongodb://127.0.0.1...` no es accesible desde Lambda.
+
+`serverless.yml` define runtime `nodejs22.x`, region `us-east-2` (configurable con `AWS_REGION`), empaqueta la Lambda con el esbuild integrado de Serverless (`build.esbuild`, `bundle: true`) usando `src/lambda.ts` con `serverless-http`, y pasa las variables del `.env` como environment variables de la funcion.
+
+```bash
+pnpm deploy   # pnpm build + serverless deploy
+```
+
+Resultado esperado:
+
+```
+Deploying "users-api-lambda" to stage "dev" (us-east-2)
+Service deployed to stack users-api-lambda-dev
+
+endpoint: https://kzhizeozp3.execute-api.us-east-2.amazonaws.com
+functions:
+  api: users-api-lambda-dev-api
+```
+
 ## Variables de entorno
 
 Copia `.env.example` a `.env` (el `.env` real no se sube al repo).
@@ -98,6 +135,7 @@ Copia `.env.example` a `.env` (el `.env` real no se sube al repo).
 | `ENCRYPTION_PREVIOUS_KEYS` | No | JSON `{"1":"<llave>"}` con llaves anteriores para rotacion |
 | `BLIND_INDEX_KEY` | Si | Llave HMAC-SHA256 para el indice ciego del email |
 | `BCRYPT_ROUNDS` | No | Costo bcrypt, por defecto `10` |
+| `AWS_REGION` | No | Region de AWS para `pnpm deploy`, por defecto `us-east-2` |
 | `SEED_ADMIN_NOMBRE`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seed | Datos del primer ADMIN |
 | `SEED_ADMIN_TELEFONO`, `SEED_ADMIN_CURP` | Seed | Opcionales |
 
@@ -154,6 +192,14 @@ curl -X DELETE http://localhost:3000/users/<ID> -H "Authorization: Bearer <TOKEN
 ```
 
 Tambien incluye ejemplos en Postman: `postman/users-api.postman_collection.json`.
+
+La coleccion tiene un selector de URL para probar local o AWS:
+
+- `localBaseUrl`: `http://localhost:3000`
+- `awsBaseUrl`: `https://kzhizeozp3.execute-api.us-east-2.amazonaws.com`
+- `target`: `local` o `aws` (un pre-request script actualiza `baseUrl` automaticamente)
+
+Para probar el servicio desplegado, en Postman abre la coleccion -> **Variables**, cambia `target` a `aws` y ejecuta **Login ADMIN**, **Crear usuario**, **Consultar**, **Listar**, etc. Para local, vuelve `target` a `local`.
 
 ## Pruebas
 
